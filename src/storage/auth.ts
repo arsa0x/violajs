@@ -98,21 +98,11 @@ export const useSQLiteAuthState = async (
   clearAll: () => void;
   close: () => void;
 }> => {
-  let db: Database | undefined;
-  const ownsDb = !opts.database;
+  let db = new Database(path.join(dbPath, opts.fileName ?? "auth.sqlite"), {
+    create: true,
+  });
 
   try {
-    if (opts.database) {
-      db = opts.database;
-    } else {
-      if (!fs.existsSync(dbPath)) {
-        fs.mkdirSync(dbPath, { recursive: true });
-      }
-      db = new Database(path.join(dbPath, opts.fileName ?? "auth.sqlite"), {
-        create: true,
-      });
-    }
-
     db.run("PRAGMA journal_mode = WAL;");
     db.run("PRAGMA synchronous = NORMAL;");
     db.run("PRAGMA busy_timeout = 5000;");
@@ -248,11 +238,10 @@ export const useSQLiteAuthState = async (
       },
     };
   } catch (err) {
-    if (ownsDb && db) {
-      try {
-        db.close();
-      } catch {}
-    }
+    try {
+      db.close();
+    } catch {}
+
     throw err;
   }
 };
