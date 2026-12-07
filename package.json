@@ -23,18 +23,13 @@
   "scripts": {
     "start": "bun index.ts",
     "dev": "bun run dev.ts",
-    "dev:web": "bun run eleventy --serve",
     "build": "bun run generate && bun scripts/build.js",
-    "build:web": "bun run generate:docs && bun run eleventy --input=site && bun fmt --ignore-path=/dev/null _site/",
     "generate": "bun scripts/generate-config.js && bun scripts/generate.ts && bun fmt",
     "generate:docs": "bun scripts/generate-docs.ts",
     "generate:all": "bun run generate:docs && bun run generate:plugins"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.8",
-    "@types/bun": "latest",
-    "eleventy-plugin-toc": "^1.1.5",
-    "markdown-it-anchor": "^10.1.0"
+    "@types/bun": "latest"
   },
   "peerDependencies": {
     "typescript": "^7"
