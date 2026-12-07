@@ -1,4 +1,4 @@
-import { log } from "@/lib/logger";
+import { log } from "@lib/logger";
 import { serve } from "bun";
 import { watch } from "fs";
 import { join } from "path";
