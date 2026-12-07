@@ -9,7 +9,7 @@
       "@middlewares/*": ["./src/middlewares/*"],
       "@core/*": ["./src/core/*"],
       "@utils/*": ["./src/utils/*"],
-      "@lib/*": ["./lib/*"]
+      "@lib/*": ["./src/lib/*"],
     },
 
     // Environment setup & latest features
@@ -37,6 +37,6 @@
     // Some stricter flags (disabled by default)
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noPropertyAccessFromIndexSignature": false
-  }
+    "noPropertyAccessFromIndexSignature": false,
+  },
 }
