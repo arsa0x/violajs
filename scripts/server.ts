@@ -1,9 +1,9 @@
-import { log } from "@/lib/logger";
+import { log } from "@lib/logger";
 import { serve } from "bun";
 import { watch } from "fs";
 import { join } from "path";
 
-const PUBLIC_DIR = "./site";
+const PUBLIC_DIR = "./assets/site";
 const PORT = 3000;
 
 const clients = new Set<ReadableStreamDefaultController>();

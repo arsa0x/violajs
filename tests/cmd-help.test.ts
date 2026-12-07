@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { FlagSpec } from "@lib/args";
 import { generateCommandHelp } from "@utils/command-help";
-import type { Command } from "@src/types/command";
+import type { CommandPlugin } from "@src/types/command";
 
 describe("generateCommandHelp", () => {
   test("includes command metadata and declared flags", () => {
@@ -17,7 +17,7 @@ describe("generateCommandHelp", () => {
         FlagSpec.bool("--post").description("Retrieve a post."),
       ],
       execute: async () => {},
-    } satisfies Command;
+    } satisfies CommandPlugin;
 
     const help = generateCommandHelp(command);
 
@@ -30,7 +30,7 @@ describe("generateCommandHelp", () => {
     const command = {
       name: "ping",
       execute: async () => {},
-    } satisfies Command;
+    } satisfies CommandPlugin;
 
     const help = generateCommandHelp(command);
 
