@@ -13,8 +13,10 @@ import {
 } from "baileys";
 
 const MAX_INPUT_BYTES = 25 * 1024 * 1024;
-const MAX_OUTPUT_BYTES = 950_000;
-const MAX_DURATION_SECONDS = 10;
+const MAX_AUDIO_BYTES = 2_500_000;
+const MAX_STICKER_BYTES = 1_000_000;
+const EXIF_MARGIN = 16_000;
+export const MAX_DURATION_SECONDS = 30;
 const AUDIO_MIMETYPE = "audio/ogg; codecs=opus";
 const PATCHED = Symbol.for("violajs.audioStickerCodec");
 const pending = new WeakMap<object, { audio: Uint8Array; emoji: string }>();
@@ -220,16 +222,22 @@ async function createVideoSticker(
   durationSeconds: number,
 ): Promise<{ buffer: Buffer; side: number }> {
   const profiles = [
-    { fps: 15, side: 512, quality: 65 },
-    { fps: 12, side: 512, quality: 55 },
     { fps: 12, side: 384, quality: 45 },
     { fps: 10, side: 320, quality: 35 },
+    { fps: 10, side: 256, quality: 25 },
+    { fps: 8, side: 256, quality: 15 },
+    { fps: 8, side: 192, quality: 10 },
+    { fps: 6, side: 192, quality: 5 },
+    { fps: 6, side: 160, quality: 0 },
+    { fps: 5, side: 128, quality: 0 },
   ];
 
-  for (const profile of profiles) {
+  const startIndex = durationSeconds > 20 ? 3 : durationSeconds > 10 ? 1 : 0;
+  for (const profile of profiles.slice(startIndex)) {
     const filter = [
       `fps=${profile.fps}`,
       `scale=${profile.side}:${profile.side}:force_original_aspect_ratio=decrease`,
+      "hqdn3d=4:4:6:6",
       `pad=${profile.side}:${profile.side}:(ow-iw)/2:(oh-ih)/2:color=0x00000000`,
       "format=rgba",
     ].join(",");
@@ -250,15 +258,20 @@ async function createVideoSticker(
       filter,
       "-c:v",
       "libwebp_anim",
+      "-compression_level",
+      "5",
       "-loop",
       "0",
       "-q:v",
       String(profile.quality),
       outputPath,
     ];
-    await run("ffmpeg", args);
+    await run("ffmpeg", args, 180_000);
     const output = await readFile(outputPath);
-    if (output.length <= MAX_OUTPUT_BYTES) {
+    console.log(
+      `[saudio] ${profile.fps}fps ${profile.side}px q${profile.quality}: ${output.length} bytes`,
+    );
+    if (output.length <= MAX_STICKER_BYTES - EXIF_MARGIN) {
       return { buffer: output, side: profile.side };
     }
   }
@@ -391,7 +404,7 @@ export async function sendAudioSticker(
     await run("ffmpeg", audioArgs);
 
     const audioBuffer = await readFile(audioPath);
-    if (!audioBuffer.length || audioBuffer.length > MAX_OUTPUT_BYTES) {
+    if (!audioBuffer.length || audioBuffer.length > MAX_AUDIO_BYTES) {
       throw new Error("Audio is too large for a WhatsApp sound sticker.");
     }
 
@@ -409,7 +422,7 @@ export async function sendAudioSticker(
         audioBuffer,
       ),
     );
-    if (webpBuffer.length > MAX_OUTPUT_BYTES) {
+    if (webpBuffer.length > MAX_STICKER_BYTES) {
       throw new Error(
         "Sticker is too large for WhatsApp's sound-sticker limit.",
       );
