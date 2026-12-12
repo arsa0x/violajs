@@ -118,7 +118,6 @@ The command uses an internal protobuf compatibility hook for Baileys 7.0.0-rc14.
 WhatsApp's sound-sticker support is still rolling out, so playback depends on the
 recipient's WhatsApp client and feature availability.
 
-
 ## Usage hints
 
 `usage` is an array of example invocations shown in the auto-generated `--help` output.
