@@ -1,7 +1,7 @@
 import { defineCommand } from "@core/command";
 import { FlagSpec } from "@lib/args";
 import { normalizeMessageContent, type WAMessage } from "baileys";
-import { sendAudioSticker } from "@lib/sound-sticker";
+import { MAX_DURATION_SECONDS, sendAudioSticker } from "@/src/lib/sticker";
 
 export default defineCommand({
   name: "saudio",
@@ -17,7 +17,7 @@ export default defineCommand({
       "Start position in seconds (default: 0).",
     ),
     FlagSpec.value(["--duration", "-d"]).description(
-      "Sticker duration in seconds (maximum: 10, default: 10).",
+      `Sticker duration in seconds (maximum: ${MAX_DURATION_SECONDS}, default: ${MAX_DURATION_SECONDS}).`,
     ),
   ],
   execute: async (ctx) => {
@@ -50,7 +50,9 @@ export default defineCommand({
     }
 
     const start = Number(ctx.args?.value("--start") ?? 0);
-    const duration = Number(ctx.args?.value("--duration") ?? 10);
+    const duration = Number(
+      ctx.args?.value("--duration") ?? MAX_DURATION_SECONDS,
+    );
     if (!Number.isFinite(start) || start < 0) {
       await ctx.send.text("Nilai --start harus berupa angka 0 atau lebih.");
       return;
@@ -72,8 +74,7 @@ export default defineCommand({
       ctx.log.warn("Audio sticker generation failed:", error);
       await ctx.send.reaction("❌");
 
-      const message =
-        error instanceof Error ? error.message : String(error);
+      const message = error instanceof Error ? error.message : String(error);
       if (/not installed|unavailable on PATH|unknown encoder/i.test(message)) {
         await ctx.send.text(
           "Gagal membuat audio sticker. Pastikan FFmpeg (termasuk FFprobe) terpasang dan mendukung encoder libwebp_anim serta libopus.",
