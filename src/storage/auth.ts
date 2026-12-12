@@ -98,6 +98,7 @@ export const useSQLiteAuthState = async (
   clearAll: () => void;
   close: () => void;
 }> => {
+  fs.mkdirSync(dbPath, { recursive: true });
   let db = new Database(path.join(dbPath, opts.fileName ?? "auth.sqlite"), {
     create: true,
   });
