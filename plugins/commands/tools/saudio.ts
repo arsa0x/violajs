@@ -5,7 +5,7 @@ import { MAX_DURATION_SECONDS, sendAudioSticker } from "@/src/lib/sticker";
 
 export default defineCommand({
   name: "saudio",
-  aliases: ["audiosticker"],
+  aliases: ["stickeraudio", "sa", "audiosticker", "audiostiker", "stikeraudio"],
   description: "Create an animated sticker with sound from a video.",
   category: "tools",
   usage: [
