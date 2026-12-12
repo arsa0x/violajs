@@ -268,9 +268,6 @@ async function createVideoSticker(
     ];
     await run("ffmpeg", args, 180_000);
     const output = await readFile(outputPath);
-    console.log(
-      `[saudio] ${profile.fps}fps ${profile.side}px q${profile.quality}: ${output.length} bytes`,
-    );
     if (output.length <= MAX_STICKER_BYTES - EXIF_MARGIN) {
       return { buffer: output, side: profile.side };
     }
