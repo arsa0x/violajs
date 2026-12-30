@@ -34,6 +34,7 @@ export const groupCaches = new WeakMap<WASocket, TtlCache>();
 export class Session {
   sock!: WASocket;
   private stopped = false;
+  private connected = false;
   private attempts = 0;
   private timer?: ReturnType<typeof setTimeout>;
   private pairingRequested = false;
@@ -47,6 +48,10 @@ export class Session {
     private readonly log: Log,
     private readonly options?: BotOptions,
   ) {}
+
+  get isConnected(): boolean {
+    return this.connected;
+  }
 
   bind(fn: (sock: WASocket) => void): void {
     this.binders.push(fn);
@@ -62,6 +67,7 @@ export class Session {
 
   async stop(): Promise<void> {
     this.stopped = true;
+    this.connected = false;
     clearTimeout(this.timer);
     this.teardown();
     this.auth?.close();
@@ -101,6 +107,7 @@ export class Session {
   }
 
   private teardown(): void {
+    this.connected = false;
     const old = this.sock;
     if (!old) return;
     for (const ev of OWNED_EVENTS) old.ev.removeAllListeners(ev);
@@ -142,12 +149,14 @@ export class Session {
     }
 
     if (u.connection === "open") {
+      this.connected = true;
       this.attempts = 0;
       this.pairingRequested = false;
       this.log.info("WhatsApp connected");
       return;
     }
     if (u.connection !== "close") return;
+    this.connected = false;
 
     const code = (
       u.lastDisconnect?.error as
