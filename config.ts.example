@@ -11,6 +11,16 @@ export const config: BotConfig = {
   binary_path: "bin",
   main_session: "main",
 
+  // MCP Server dinonaktifkan secara default.
+  // Buat token acak minimal 32 karakter sebelum mengaktifkannya.
+  mcp: {
+    enabled: Bun.env.VIOLA_MCP_ENABLED === "true",
+    host: Bun.env.VIOLA_MCP_HOST ?? "127.0.0.1",
+    port: Number(Bun.env.VIOLA_MCP_PORT ?? 3333),
+    path: Bun.env.VIOLA_MCP_PATH ?? "/mcp",
+    token: Bun.env.VIOLA_MCP_TOKEN,
+  },
+
   nekopoi_base: Bun.env.NEKOPOI_BASE,
   nekopoi_build_code: Bun.env.NEKOPOI_BUILD_CODE,
   nekopoi_paths: Bun.env.NEKOPOI_PATHS,
