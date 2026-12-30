@@ -5,6 +5,15 @@ export type BotConfig = {
   binary_path: string;
   main_session: string;
 
+  // MCP Server (optional)
+  mcp?: {
+    enabled: boolean;
+    host: string;
+    port: number;
+    path: string;
+    token?: string;
+  };
+
   // nekopoi (optional)
   nekopoi_base?: string; // nekopoi_base
   nekopoi_paths?: string; // nekopoi_paths
