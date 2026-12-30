@@ -13,6 +13,7 @@ It is designed to be simple to extend, with a command system, event handlers, an
 - **Command middleware** — Control command execution with reusable middleware.
 - **Event handling** — Handle internal and raw Baileys events.
 - **Hot reload** — Reload command and event plugins without restarting the bot.
+- **MCP Server** — Expose connected WhatsApp sessions to external AI agents through authenticated Streamable HTTP.
 
 For the complete command list and usage, see [Command Documentation](docs/commands.md).
 
@@ -95,6 +96,10 @@ Start here:
 
 - [Command Plugins](docs/commands.md)
 - [Event Plugins](docs/events.md)
+
+## MCP Server
+
+Violajs can expose read-only WhatsApp tools to MCP-compatible AI clients. See the [MCP Server guide](docs/12-mcp-server.md) for setup, authentication, and available tools.
 
 ## Build
 
