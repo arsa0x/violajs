@@ -37,7 +37,9 @@
   "dependencies": {
     "baileys": "^7.1.1",
     "cheerio": "^1.2.0",
-    "link-preview-js": "^5.0.1"
+    "link-preview-js": "^5.0.1",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.2.0"
   },
   "packageManager": "bun",
   "engines": {
