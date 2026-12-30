@@ -13,16 +13,19 @@ import { normalizeMessageContent, type WAMessage } from "baileys";
 import { Session } from "@core/session";
 import { TtlCache } from "@src/storage/cache";
 import { Semaphore } from "./core/semaphore";
+import { startMcpServer } from "@src/mcp/server";
 
 export async function startApp(
   registry: CommandRegistry,
   eventRegistry: EventRegistry,
 ): Promise<void> {
-  const sessions: Session[] = [];
+  const sessions = new Map<string, Session>();
   const track = (p: Promise<Session>) =>
     p
-      .then((s) => sessions.push(s))
+      .then((session) => sessions.set(session.name, session))
       .catch((e) => log.error("Session failed to start:", e));
+
+  const mcpServer = startMcpServer(sessions);
 
   process.on("unhandledRejection", (r) => log.error("Unhandled rejection:", r));
   process.on("uncaughtException", (e) => log.error("Uncaught exception:", e));
@@ -31,7 +34,8 @@ export async function startApp(
     process.once(sig, async () => {
       log.info(sig, "received, shutting down...");
 
-      await Promise.allSettled(sessions.map((s) => s.stop()));
+      mcpServer?.stop(true);
+      await Promise.allSettled([...sessions.values()].map((s) => s.stop()));
 
       process.exit(0);
     });
